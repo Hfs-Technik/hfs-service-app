@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#78be20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HFS Service">
+  <link rel="manifest" href="manifest.json">
+  <title>HFS Service App</title>
+  <style>
+    :root {
+      --green:#78be20;
+      --green-dark:#4f8f13;
+      --border:#d5dde3;
+      --bg:#f3f6f7;
+      --card:#ffffff;
+      --text:#20282e;
+      --muted:#697780;
+      --danger:#b42318;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      color:var(--text);
+      background:var(--bg);
+    }
+    header {
+      position:sticky; top:0; z-index:20;
+      background:#fff;
+      border-bottom:1px solid var(--border);
+      padding:10px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand { display:flex; align-items:center; gap:14px; min-width:0; }
+    .brand img { height:50px; width:auto; max-width:190px; object-fit:contain; }
+    .brand-title { font-weight:700; font-size:18px; }
+    .brand-sub { color:var(--muted); font-size:12px; margin-top:2px; }
+    .top-actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+    main { max-width:1050px; margin:18px auto; padding:0 14px 40px; }
+    .card {
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:18px;
+      margin-bottom:14px;
+      box-shadow:0 2px 8px rgba(0,0,0,.04);
+    }
+    h2 { margin:0 0 14px; font-size:17px; }
+    label { display:block; font-size:13px; font-weight:700; margin:0 0 5px; }
+    input, textarea, select {
+      width:100%;
+      border:1px solid var(--border);
+      border-radius:9px;
+      padding:11px 12px;
+      font:inherit;
+      background:#fff;
+      color:var(--text);
+    }
+    textarea { min-height:125px; resize:vertical; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .full { grid-column:1/-1; }
+    table { width:100%; border-collapse:collapse; }
+    th,td { border:1px solid var(--border); padding:8px; text-align:left; vertical-align:middle; }
+    th { background:#eef2f4; font-size:13px; }
+    td input { border:0; border-radius:0; padding:6px; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:10px; }
+    button {
+      border:0;
+      border-radius:9px;
+      padding:11px 14px;
+      font-weight:700;
+      cursor:pointer;
+      font-size:14px;
+    }
+    .primary { background:var(--green); color:#fff; }
+    .secondary { background:#e9eef1; color:var(--text); }
+    .danger { background:#fee4e2; color:var(--danger); }
+    .small { padding:7px 9px; font-size:12px; }
+    .totals { margin-top:12px; text-align:right; font-weight:700; }
+    .signature { border:1px dashed #8ea0ab; border-radius:10px; overflow:hidden; background:#fff; }
+    canvas { display:block; width:100%; height:220px; touch-action:none; }
+    .hint { color:var(--muted); font-size:12px; margin-top:6px; }
+    footer { text-align:center; color:var(--muted); font-size:12px; padding:4px 10px 20px; }
+    .lang-switch button.active { background:var(--green); color:white; }
+    .status {
+      display:none;
+      position:fixed;
+      left:50%; bottom:20px; transform:translateX(-50%);
+      background:#20282e; color:#fff; padding:10px 14px; border-radius:9px;
+      z-index:50; font-size:14px;
+    }
+    @media(max-width:720px) {
+      .grid { grid-template-columns:1fr; }
+      header { align-items:flex-start; }
+      .brand-sub { display:none; }
+      .brand img { height:42px; max-width:150px; }
+      .top-actions { max-width:48%; }
+      .card { padding:14px; }
+    }
+    @media print {
+      body { background:#fff; }
+      header,.no-print,.status { display:none!important; }
+      main { max-width:none; margin:0; padding:0; }
+      .card { border:0; box-shadow:none; border-radius:0; margin:0 0 10px; padding:8px 0; break-inside:avoid; }
+      input,textarea,select { border:0; padding:0; background:transparent; }
+      table th,table td { border:1px solid #555; }
+      .signature { border:0; }
+      canvas { height:150px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="data:image/png;base64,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" alt="HFS Technik">
+    <div>
+      <div class="brand-title" data-i18n="appTitle">Arbeitsbericht</div>
+      <div class="brand-sub">HFS-Technik · Seltschach 166 · A-9601 Arnoldstein</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="lang-switch">
+      <button id="btnDE" class="secondary small active" onclick="setLanguage('de')">DE</button>
+      <button id="btnEN" class="secondary small" onclick="setLanguage('en')">EN</button>
+    </div>
+    <button class="secondary small no-print" onclick="window.print()" data-i18n="print">PDF / Drucken</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2 data-i18n="general">Allgemeine Daten</h2>
+    <div class="grid">
+      <div><label data-i18n="reportNo">Bericht-Nr.</label><input id="reportNo"></div>
+      <div><label data-i18n="date">Datum</label><input id="date" type="date"></div>
+      <div><label data-i18n="technician">Techniker</label><input id="technician" value="Dieter Kalt"></div>
+      <div><label data-i18n="ticket">Auftrag / Ticketnummer</label><input id="ticket"></div>
+      <div><label data-i18n="customer">Auftraggeber</label><input id="customer"></div>
+      <div><label data-i18n="contact">Ansprechpartner</label><input id="contact"></div>
+      <div class="full"><label data-i18n="address">Adresse</label><input id="address"></div>
+      <div><label data-i18n="machine">Maschine</label><input id="machine"></div>
+      <div><label data-i18n="serial">Maschinennummer</label><input id="serial"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="workPerformed">Durchgeführte Arbeiten</h2>
+    <textarea id="work" data-i18n-placeholder="workPlaceholder" placeholder="Beschreibung der ausgeführten Arbeiten ..."></textarea>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="materials">Aufgewendetes Material</h2>
+    <table id="materialsTable">
+      <thead>
+        <tr>
+          <th style="width:20%" data-i18n="item">Artikel</th>
+          <th data-i18n="description">Bezeichnung</th>
+          <th style="width:16%" data-i18n="quantity">Menge</th>
+          <th class="no-print" style="width:10%" data-i18n="action">Aktion</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions no-print">
+      <button class="secondary" onclick="addMaterialRow()" data-i18n="addMaterial">+ Materialzeile</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="workingTime">Arbeitszeit</h2>
+    <table id="workTimesTable">
+      <thead>
+        <tr>
+          <th data-i18n="date">Datum</th>
+          <th data-i18n="start">Arbeitsbeginn</th>
+          <th data-i18n="end">Arbeitsende</th>
+          <th data-i18n="hours">Stunden</th>
+          <th class="no-print" data-i18n="action">Aktion</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div class="actions no-print">
+      <button class="secondary" onclick="addWorkTimeRow()" data-i18n="addDay">+ Arbeitstag hinzufügen</button>
+    </div>
+    <div class="totals"><span data-i18n="totalWorkingTime">Arbeitszeit gesamt:</span> <span id="hoursTotal">0,00</span> <span data-i18n="hoursWord">Stunden</span></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="mileage">Kilometer</h2>
+    <div class="grid">
+      <div><label data-i18n="outDate">Datum Hinfahrt</label><input id="outboundDate" type="date"></div>
+      <div><label data-i18n="outKm">Kilometer Hinfahrt</label><input id="outboundKm" type="number" min="0" step="1" oninput="calcKm()"></div>
+      <div><label data-i18n="returnDate">Datum Rückfahrt</label><input id="returnDate" type="date"></div>
+      <div><label data-i18n="returnKm">Kilometer Rückfahrt</label><input id="returnKm" type="number" min="0" step="1" oninput="calcKm()"></div>
+      <div><label data-i18n="totalKm">Kilometer gesamt</label><input id="kmTotal" readonly></div>
+      <div><label data-i18n="allowance">Tagesgeld (€)</label><input id="allowance" type="number" min="0" step="0.01"></div>
+      <div><label data-i18n="overnight">Nächtigung (€)</label><input id="overnight" type="number" min="0" step="0.01"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="completion">Abschluss</h2>
+    <div class="grid">
+      <div><label data-i18n="place">Ort</label><input id="place"></div>
+      <div><label data-i18n="date">Datum</label><input id="signDate" type="date"></div>
+      <div class="full"><label data-i18n="customerName">Name des Auftraggebers</label><input id="signer"></div>
+    </div>
+    <div style="margin-top:14px">
+      <label data-i18n="customerSignature">Unterschrift des Auftraggebers</label>
+      <div class="signature"><canvas id="signature"></canvas></div>
+      <div class="hint" data-i18n="signatureHint">Mit Finger, Touch-Stift oder Maus unterschreiben.</div>
+      <div class="actions no-print">
+        <button class="secondary" onclick="clearSignature()" data-i18n="clearSignature">Unterschrift löschen</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card no-print">
+    <h2 data-i18n="actions">Aktionen</h2>
+    <div class="actions">
+      <button class="primary" onclick="saveReport()" data-i18n="save">Bericht speichern</button>
+      <button class="secondary" onclick="loadReport()" data-i18n="load">Gespeicherten Bericht laden</button>
+      <button class="secondary" onclick="window.print()" data-i18n="savePdf">Als PDF speichern / drucken</button>
+      <button class="danger" onclick="resetReport()" data-i18n="newReport">Neuen Bericht starten</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  HFS-Technik · Dieter Kalt · Seltschach 166 · A-9601 Arnoldstein · Tel.: +43 664 10007220 · info@hfs-technik.com
+</footer>
+<div id="status" class="status"></div>
+
+<script>
+const i18n = {
+  de: {
+    appTitle:"Arbeitsbericht", print:"PDF / Drucken", general:"Allgemeine Daten",
+    reportNo:"Bericht-Nr.", date:"Datum", technician:"Techniker", ticket:"Auftrag / Ticketnummer",
+    customer:"Auftraggeber", contact:"Ansprechpartner", address:"Adresse", machine:"Maschine",
+    serial:"Maschinennummer", workPerformed:"Durchgeführte Arbeiten",
+    workPlaceholder:"Beschreibung der ausgeführten Arbeiten ...", materials:"Aufgewendetes Material",
+    item:"Artikel", description:"Bezeichnung", quantity:"Menge", action:"Aktion",
+    addMaterial:"+ Materialzeile", workingTime:"Arbeitszeit", start:"Arbeitsbeginn",
+    end:"Arbeitsende", hours:"Stunden", addDay:"+ Arbeitstag hinzufügen",
+    totalWorkingTime:"Arbeitszeit gesamt:", hoursWord:"Stunden", mileage:"Kilometer",
+    outDate:"Datum Hinfahrt", outKm:"Kilometer Hinfahrt", returnDate:"Datum Rückfahrt",
+    returnKm:"Kilometer Rückfahrt", totalKm:"Kilometer gesamt", allowance:"Tagesgeld (€)",
+    overnight:"Nächtigung (€)", completion:"Abschluss", place:"Ort",
+    customerName:"Name des Auftraggebers", customerSignature:"Unterschrift des Auftraggebers",
+    signatureHint:"Mit Finger, Touch-Stift oder Maus unterschreiben.",
+    clearSignature:"Unterschrift löschen", actions:"Aktionen", save:"Bericht speichern",
+    load:"Gespeicherten Bericht laden", savePdf:"Als PDF speichern / drucken",
+    newReport:"Neuen Bericht starten", remove:"Entfernen",
+    saved:"Arbeitsbericht wurde auf diesem Gerät gespeichert.",
+    noSaved:"Kein gespeicherter Bericht gefunden.",
+    confirmReset:"Alle Eingaben löschen und neuen Bericht starten?",
+    minRow:"Mindestens ein Arbeitstag muss vorhanden sein."
+  },
+  en: {
+    appTitle:"Service Report", print:"Print / PDF", general:"General Information",
+    reportNo:"Report No.", date:"Date", technician:"Technician", ticket:"Order / Ticket No.",
+    customer:"Customer", contact:"Contact Person", address:"Address", machine:"Machine",
+    serial:"Machine Serial No.", workPerformed:"Work Performed",
+    workPlaceholder:"Description of the work performed...", materials:"Materials Used",
+    item:"Item", description:"Description", quantity:"Qty", action:"Action",
+    addMaterial:"+ Add Material", workingTime:"Working Time", start:"Start Time",
+    end:"End Time", hours:"Hours", addDay:"+ Add Working Day",
+    totalWorkingTime:"Total Working Time:", hoursWord:"Hours", mileage:"Mileage",
+    outDate:"Outbound Date", outKm:"Outbound Mileage", returnDate:"Return Date",
+    returnKm:"Return Mileage", totalKm:"Total Mileage", allowance:"Daily Allowance (€)",
+    overnight:"Accommodation (€)", completion:"Completion", place:"Place",
+    customerName:"Customer Name", customerSignature:"Customer Signature",
+    signatureHint:"Sign using your finger, stylus or mouse.",
+    clearSignature:"Clear Signature", actions:"Actions", save:"Save Report",
+    load:"Load Saved Report", savePdf:"Save as PDF / Print",
+    newReport:"Start New Report", remove:"Remove",
+    saved:"Service report saved on this device.",
+    noSaved:"No saved report found.",
+    confirmReset:"Delete all entries and start a new report?",
+    minRow:"At least one working day must remain."
+  }
+};
+
+let lang = localStorage.getItem("hfsLang") || "de";
+const fields = ["reportNo","date","technician","ticket","customer","contact","address","machine","serial","work",
+                "outboundDate","outboundKm","returnDate","returnKm","kmTotal","allowance","overnight","place","signDate","signer"];
+
+function t(key) { return i18n[lang][key] || key; }
+
+function setLanguage(l) {
+  lang=l; localStorage.setItem("hfsLang",lang);
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+  document.getElementById("btnDE").classList.toggle("active",lang==="de");
+  document.getElementById("btnEN").classList.toggle("active",lang==="en");
+  document.querySelectorAll(".remove-work,.remove-material").forEach(b=>b.textContent=t("remove"));
+}
+
+function today() { return new Date().toISOString().slice(0,10); }
+function defaults() {
+  const d=today();
+  document.getElementById("date").value ||= d;
+  document.getElementById("outboundDate").value ||= d;
+  document.getElementById("returnDate").value ||= d;
+  document.getElementById("signDate").value ||= d;
+  document.getElementById("reportNo").value ||= "AB-"+d.replaceAll("-","")+"-001";
+}
+
+function esc(v) {
+  return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+}
+
+function addMaterialRow(v={article:"",desc:"",qty:""}) {
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input value="${esc(v.article)}"></td>
+                <td><input value="${esc(v.desc)}"></td>
+                <td><input value="${esc(v.qty)}"></td>
+                <td class="no-print"><button type="button" class="danger small remove-material">${t("remove")}</button></td>`;
+  tr.querySelector("button").onclick=()=>tr.remove();
+  document.querySelector("#materialsTable tbody").appendChild(tr);
+}
+
+function addWorkTimeRow(v={date:"",start:"",end:""}) {
+  const tr=document.createElement("tr");
+  tr.innerHTML=`<td><input type="date" value="${esc(v.date)}"></td>
+                <td><input type="time" value="${esc(v.start)}"></td>
+                <td><input type="time" value="${esc(v.end)}"></td>
+                <td class="row-hours">0,00</td>
+                <td class="no-print"><button type="button" class="danger small remove-work">${t("remove")}</button></td>`;
+  tr.querySelectorAll("input").forEach(i=>i.addEventListener("change",calcWork));
+  tr.querySelector("button").onclick=()=>{
+    if(document.querySelectorAll("#workTimesTable tbody tr").length<=1) return show(t("minRow"));
+    tr.remove(); calcWork();
+  };
+  document.querySelector("#workTimesTable tbody").appendChild(tr);
+  calcWork();
+}
+
+function calcWork() {
+  let total=0;
+  document.querySelectorAll("#workTimesTable tbody tr").forEach(tr=>{
+    const i=tr.querySelectorAll("input");
+    let h=0;
+    if(i[1].value && i[2].value) {
+      const [sh,sm]=i[1].value.split(":").map(Number);
+      const [eh,em]=i[2].value.split(":").map(Number);
+      let mins=(eh*60+em)-(sh*60+sm);
+      if(mins<0) mins+=1440;
+      h=mins/60;
+    }
+    tr.querySelector(".row-hours").textContent=h.toFixed(2).replace(".",",");
+    total+=h;
+  });
+  document.getElementById("hoursTotal").textContent=total.toFixed(2).replace(".",",");
+}
+
+function calcKm() {
+  const a=parseFloat(document.getElementById("outboundKm").value)||0;
+  const b=parseFloat(document.getElementById("returnKm").value)||0;
+  document.getElementById("kmTotal").value=a+b;
+}
+
+const canvas=document.getElementById("signature"), ctx=canvas.getContext("2d");
+let drawing=false,last=null;
+function resizeCanvas() {
+  const rect=canvas.getBoundingClientRect(), ratio=window.devicePixelRatio||1;
+  const old=canvas.toDataURL();
+  canvas.width=rect.width*ratio; canvas.height=220*ratio;
+  ctx.setTransform(ratio,0,0,ratio,0,0); ctx.lineWidth=2; ctx.lineCap="round";
+  const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,rect.width,220); im.src=old;
+}
+function point(e) { const r=canvas.getBoundingClientRect(),p=e.touches?e.touches[0]:e; return {x:p.clientX-r.left,y:p.clientY-r.top}; }
+function start(e) { drawing=true; last=point(e); e.preventDefault(); }
+function move(e) {
+  if(!drawing) return;
+  const p=point(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; e.preventDefault();
+}
+function end() { drawing=false; last=null; }
+canvas.addEventListener("mousedown",start); canvas.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+canvas.addEventListener("touchstart",start,{passive:false}); canvas.addEventListener("touchmove",move,{passive:false}); canvas.addEventListener("touchend",end);
+window.addEventListener("resize",resizeCanvas);
+function clearSignature() { ctx.clearRect(0,0,canvas.width,canvas.height); }
+
+function materialsData() {
+  return [...document.querySelectorAll("#materialsTable tbody tr")].map(tr=>{
+    const i=tr.querySelectorAll("input"); return {article:i[0].value,desc:i[1].value,qty:i[2].value};
+  });
+}
+function workData() {
+  return [...document.querySelectorAll("#workTimesTable tbody tr")].map(tr=>{
+    const i=tr.querySelectorAll("input"); return {date:i[0].value,start:i[1].value,end:i[2].value};
+  });
+}
+
+function saveReport() {
+  const data={lang};
+  fields.forEach(id=>data[id]=document.getElementById(id).value);
+  data.materials=materialsData(); data.workTimes=workData(); data.signature=canvas.toDataURL();
+  localStorage.setItem("hfsReport",JSON.stringify(data)); show(t("saved"));
+}
+function loadReport() {
+  const raw=localStorage.getItem("hfsReport"); if(!raw) return show(t("noSaved"));
+  const d=JSON.parse(raw); if(d.lang) setLanguage(d.lang);
+  fields.forEach(id=>{ if(d[id]!==undefined) document.getElementById(id).value=d[id]; });
+  document.querySelector("#materialsTable tbody").innerHTML="";
+  (d.materials||[]).forEach(addMaterialRow); if(!(d.materials||[]).length) for(let i=0;i<4;i++) addMaterialRow();
+  document.querySelector("#workTimesTable tbody").innerHTML="";
+  (d.workTimes||[]).forEach(addWorkTimeRow); if(!(d.workTimes||[]).length) addWorkTimeRow({date:today()});
+  if(d.signature) { const im=new Image(); im.onload=()=>ctx.drawImage(im,0,0,canvas.clientWidth,220); im.src=d.signature; }
+  calcWork(); calcKm();
+}
+function resetReport() {
+  if(!confirm(t("confirmReset"))) return;
+  localStorage.removeItem("hfsReport");
+  fields.forEach(id=>document.getElementById(id).value="");
+  document.querySelector("#materialsTable tbody").innerHTML="";
+  for(let i=0;i<4;i++) addMaterialRow();
+  document.querySelector("#workTimesTable tbody").innerHTML="";
+  addWorkTimeRow({date:today()});
+  clearSignature(); defaults(); calcWork(); calcKm();
+}
+function show(msg) {
+  const s=document.getElementById("status"); s.textContent=msg; s.style.display="block";
+  clearTimeout(window._st); window._st=setTimeout(()=>s.style.display="none",2600);
+}
+
+for(let i=0;i<4;i++) addMaterialRow();
+addWorkTimeRow({date:today()});
+defaults(); setLanguage(lang); calcKm(); setTimeout(resizeCanvas,100);
+
+if("serviceWorker" in navigator) {
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
